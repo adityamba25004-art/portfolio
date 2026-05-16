@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Research Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:          #F7F6F3;
+      --surface:     #FFFFFF;
+      --surface-2:   #F0EEE9;
+      --gold:        #1A1A1A;
+      --accent:      #C9A84C;
+      --border:      #E8E5DF;
+      --text:        #1A1A1A;
+      --text-muted:  #8A8680;
+      --text-dim:    #C5C2BB;
+      --red:         #C0392B;
+      --green:       #27AE60;
+      --radius:      4px;
+      --max:         780px;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      padding-bottom: 80px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .header-inner {
+      max-width: var(--max);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      font-size: 0;
+    }
+    .header-logo::after {
+      content: 'BRIEF';
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 4px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .logo-mark { display: none; }
+    .header-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.2px;
+    }
+    .live-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      animation: none;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 1; } }
+
+    /* ── MAIN ── */
+    .main {
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ── SEARCH ── */
+    .search-section { padding: 48px 0 8px; }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 14px 18px;
+      color: var(--text);
+      font-size: 1rem;
+      font-family: 'DM Sans', inherit;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .search-input:focus {
+      border-color: var(--text);
+      box-shadow: none;
+    }
+    .search-input::placeholder {
+      color: var(--text-dim);
+      font-size: 1rem;
+    }
+
+    .research-btn {
+      padding: 14px 28px;
+      background: var(--text);
+      color: var(--surface);
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'DM Sans', inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.4px;
+      transition: background 0.15s;
+    }
+    .research-btn:hover { background: #333; border-color: #333; }
+    .research-btn:active { transform: none; }
+    .research-btn:disabled { background: var(--text-dim); border-color: var(--text-dim); color: var(--surface); cursor: not-allowed; }
+
+    /* ── HISTORY CHIPS ── */
+    .history-wrap {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      min-height: 28px;
+    }
+    .history-label {
+      font-size: 0.64rem;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .history-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.67rem;
+      font-family: 'DM Sans', inherit;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .history-chip:hover { border-color: var(--text); color: var(--text); }
+
+    /* ── LOADING ── */
+    .loading {
+      text-align: center;
+      padding: 90px 20px;
+    }
+    .spinner-ring {
+      width: 8px;
+      height: 8px;
+      border: none;
+      border-radius: 50%;
+      background: var(--text-muted);
+      position: relative;
+      left: -20px;
+      box-shadow: 20px 0 0 var(--text-muted), 40px 0 0 var(--text-muted);
+      margin: 0 auto 28px;
+      animation: pulse-dots 1.2s ease-in-out infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse-dots {
+      0%, 100% { opacity: 0.9; }
+      50%       { opacity: 0.2; }
+    }
+    .loading-status {
+      font-size: 0.72rem;
+      font-weight: 500;
+      font-variant: small-caps;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 6px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .loading-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── RESULTS HEADER ── */
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 40px 0 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .company-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .result-actions {
+      display: flex;
+      align-items: flex-end;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .timestamp {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-align: right;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .timestamp span { color: var(--text-muted); }
+
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      padding: 8px 16px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      font-family: 'DM Sans', inherit;
+      color: var(--text);
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .copy-btn:hover { background: var(--text); color: var(--surface); }
+    .copy-btn.copied { color: var(--green); border-color: var(--green); background: transparent; }
+
+    /* ── SECTIONS GRID ── */
+    .sections-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      padding: 28px 0;
+    }
+    @media (min-width: 580px) {
+      .sections-grid { grid-template-columns: 1fr 1fr; }
+      .snap-card { grid-column: 1 / -1; }
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: none;
+      border-left: 3px solid var(--text);
+      border-radius: 0;
+      padding: 28px 32px;
+      transition: border-left-color 0.2s;
+    }
+    .section-card:hover {
+      border-left-color: var(--accent);
+      box-shadow: none;
+    }
+    .section-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .section-icon {
+      font-size: 0.85rem;
+      opacity: 0.45;
+    }
+    .section-name {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .section-body {
+      font-size: 0.875rem;
+      line-height: 1.8;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+    }
+    .section-body p { margin-bottom: 6px; }
+    .section-body p:last-child { margin-bottom: 0; }
+    .section-body ul { list-style: none; padding: 0; }
+    .section-body ul li {
+      padding: 3px 0 3px 22px;
+      position: relative;
+    }
+    .section-body ul li::before {
+      content: '—';
+      position: absolute;
+      left: 0;
+      color: var(--text-dim);
+      font-size: 0.85rem;
+      top: 3px;
+    }
+
+    /* ── SOURCES ── */
+    .sources-section {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 8px;
+    }
+    .sources-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .source-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid var(--border);
+    }
+    .source-row:first-of-type { border-top: none; }
+    .source-num {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      min-width: 18px;
+      font-family: 'DM Sans', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .source-link {
+      flex: 1;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 0.15s;
+      line-height: 1.5;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .source-link:hover { color: var(--text); }
+    .source-meta {
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── RESET BUTTON ── */
+    .reset-btn {
+      display: block;
+      width: 100%;
+      margin: 32px 0 0;
+      padding: 14px 28px;
+      background: var(--surface);
+      border: 1px solid var(--text);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      font-family: 'DM Sans', inherit;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      text-align: center;
+      transition: background 0.18s, color 0.18s;
+    }
+    .reset-btn:hover { background: var(--text); color: var(--surface); }
+
+    /* ── ERROR ── */
+    .error-card {
+      background: var(--surface);
+      border: none;
+      border-left: 3px solid var(--red);
+      border-radius: 0;
+      padding: 28px 32px;
+      text-align: left;
+      margin: 40px 0 0;
+    }
+    .error-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--red);
+      margin-bottom: 8px;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.3px;
+    }
+    .error-msg {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── RAW FALLBACK ── */
+    .raw-card {
+      background: var(--surface);
+      border-left: 3px solid var(--border);
+      border-radius: 0;
+      padding: 28px 32px;
+      white-space: pre-wrap;
+      font-size: 0.83rem;
+      line-height: 1.8;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* ── PLACEHOLDER NOTE ── */
+    .placeholder-note {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      font-style: italic;
+      text-align: center;
+      padding: 16px 0 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      font-family: 'DM Sans', sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      .search-row { flex-direction: column; }
+      .search-input { border-radius: var(--radius); }
+      .research-btn { border-radius: var(--radius); }
+      .results-header { flex-direction: column; align-items: flex-start; }
+      .result-actions { align-items: flex-start; }
+      .section-card { padding: 20px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-logo">
+        <div class="logo-mark">◈</div>
+        Company Research
+      </div>
+      <div class="header-sub">
+        <span class="live-dot"></span>
+        AI-powered pre-interview briefs · Groq + MediaStack
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- SEARCH -->
+    <div class="search-section">
+      <div class="search-row">
+        <input
+          type="text"
+          id="company-input"
+          class="search-input"
+          placeholder="Enter company name — e.g. Reliance Industries, Apple, IOCL…"
+          autocomplete="off"
+        />
+        <button class="research-btn" id="research-btn" onclick="doResearch()">Research</button>
+      </div>
+      <div class="history-wrap" id="history-wrap"></div>
+    </div>
+
+    <!-- LOADING -->
+    <div class="loading" id="loading" style="display:none">
+      <div class="spinner-ring"></div>
+      <div class="loading-status" id="loading-status">Fetching latest news…</div>
+      <div class="loading-sub" id="loading-sub">Querying NewsAPI</div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results" style="display:none"></div>
+
+  </main>
+
+  <script>
+    // ── CONFIG ──────────────────────────────────────
+    const MEDIASTACK_KEY = 'a0b7a6e5f8e9c4d3b2a1f0e9d8c7b6a5';
+    const GROQ_KEY       = 'YOUR_GROQ_API_KEY';
+    const GROQ_URL       = 'https://api.groq.com/openai/v1/chat/completions';
+
+    const SECTION_DEFS = [
+      { key: 'COMPANY SNAPSHOT',         icon: '🏢' },
+      { key: 'RECENT DEVELOPMENTS',      icon: '📰' },
+      { key: 'MARKET SENTIMENT',         icon: '📊' },
+      { key: 'KEY THEMES',               icon: '🔑' },
+      { key: 'INTERVIEW TALKING POINTS', icon: '💼' },
+      { key: 'QUESTIONS THEY MIGHT ASK', icon: '❓' },
+    ];
+
+    const LOADING_STEPS = [
+      { status: 'Fetching latest news…',       sub: 'MediaStack · CurrentsAPI · AI fallback' },
+      { status: 'Analysing with AI…',           sub: 'Groq · llama-3.3-70b-versatile' },
+      { status: 'Structuring your brief…',      sub: 'McKinsey-style analysis' },
+      { status: 'Finalising insights…',         sub: 'Almost ready' },
+    ];
+
+    let loadingTimer   = null;
+    let currentCompany = '';
+    let currentAnalysis = '';
+    let currentArticles = [];
+
+    // ── HISTORY ─────────────────────────────────────
+    function getHistory() {
+      try { return JSON.parse(localStorage.getItem('cr_history') || '[]'); }
+      catch(e) { return []; }
+    }
+
+    function addToHistory(name) {
+      const h = getHistory().filter(x => x.toLowerCase() !== name.toLowerCase());
+      h.unshift(name);
+      localStorage.setItem('cr_history', JSON.stringify(h.slice(0, 5)));
+    }
+
+    function renderHistory() {
+      const h = getHistory();
+      const wrap = document.getElementById('history-wrap');
+      if (!h.length) { wrap.innerHTML = ''; return; }
+      wrap.innerHTML =
+        `<span class="history-label">Recent</span>` +
+        h.map(n => `<button class="history-chip" onclick="searchCompany(${JSON.stringify(n)})">${esc(n)}</button>`).join('');
+    }
+
+    function searchCompany(name) {
+      document.getElementById('company-input').value = name;
+      doResearch();
+    }
+
+    // ── LOADING UI ──────────────────────────────────
+    function showLoading() {
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('loading').style.display = 'block';
+      document.getElementById('research-btn').disabled = true;
+      let i = 0;
+      setStep(i);
+      loadingTimer = setInterval(() => { i = (i + 1) % LOADING_STEPS.length; setStep(i); }, 2800);
+    }
+
+    function setStep(i) {
+      document.getElementById('loading-status').textContent = LOADING_STEPS[i].status;
+      document.getElementById('loading-sub').textContent    = LOADING_STEPS[i].sub;
+    }
+
+    function hideLoading() {
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('research-btn').disabled = false;
+      if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; }
+    }
+
+    // ── FETCH WITH TIMEOUT ──────────────────────────
+    async function fetchT(url, opts = {}, ms = 12000) {
+      const ctrl = new AbortController();
+      const id   = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const r = await fetch(url, { ...opts, signal: ctrl.signal });
+        clearTimeout(id);
+        return r;
+      } catch(e) { clearTimeout(id); throw e; }
+    }
+
+    // ── NEWS FETCHING (3-tier with guaranteed fallback) ──
+    function makePlaceholders(company) {
+      return [
+        `${company} announces quarterly results amid market volatility`,
+        `${company} expands operations in key growth markets`,
+        `${company} leadership outlines strategic vision for next fiscal year`,
+        `Analysts weigh in on ${company} competitive positioning`,
+        `${company} faces regulatory scrutiny as sector evolves`,
+      ].map(title => ({
+        title, description: '', url: '#',
+        publishedAt: null, source: { name: 'AI Analysis' },
+      }));
+    }
+
+    async function tryMediaStack(company) {
+      const url = `http://api.mediastack.com/v1/news?access_key=${MEDIASTACK_KEY}&keywords=${encodeURIComponent(company)}&languages=en&limit=10`;
+      const r = await fetchT(url, {}, 10000);
+      if (!r.ok) throw new Error(`MediaStack ${r.status}`);
+      const d = await r.json();
+      if (!d.data || !d.data.length) throw new Error('No results');
+      return d.data.map(item => ({
+        title:       item.title       || 'Untitled',
+        description: item.description || '',
+        url:         item.url         || '#',
+        publishedAt: item.published_at || null,
+        source:      { name: item.source || 'MediaStack' },
+      }));
+    }
+
+    async function tryCurrentsAPI(company) {
+      const url = `https://api.currentsapi.services/v1/search?keywords=${encodeURIComponent(company)}&language=en&apiKey=fallback`;
+      const r = await fetchT(url, {}, 10000);
+      if (!r.ok) throw new Error(`CurrentsAPI ${r.status}`);
+      const d = await r.json();
+      if (!d.news || !d.news.length) throw new Error('No results');
+      return d.news.map(item => ({
+        title:       item.title       || 'Untitled',
+        description: item.description || '',
+        url:         item.url         || '#',
+        publishedAt: item.published   || null,
+        source:      { name: item.author || 'CurrentsAPI' },
+      }));
+    }
+
+    async function fetchNews(company) {
+      // PRIMARY: MediaStack
+      try {
+        const articles = await tryMediaStack(company);
+        return { articles, isPlaceholder: false };
+      } catch(e) {}
+
+      // FALLBACK: CurrentsAPI
+      try {
+        const articles = await tryCurrentsAPI(company);
+        return { articles, isPlaceholder: false };
+      } catch(e) {}
+
+      // GUARANTEED FALLBACK: hardcoded placeholders
+      return { articles: makePlaceholders(company), isPlaceholder: true };
+    }
+
+    // ── GROQ ────────────────────────────────────────
+    async function analyzeWithGroq(company, articles) {
+      const articleBlock = articles.map((a, i) =>
+        `${i+1}. "${a.title}" — ${a.source?.name || 'Unknown'} (${a.publishedAt?.slice(0,10) || 'N/A'})\n   ${a.description || ''}`
+      ).join('\n\n');
+
+      const r = await fetchT(GROQ_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${GROQ_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: [
+            {
+              role: 'system',
+              content: `You are a pre-interview research analyst. Based on these news headlines about [company], generate a realistic and insightful company brief with these sections:
+1. COMPANY SNAPSHOT: What this company does and current market position
+2. RECENT DEVELOPMENTS: Top 3 likely developments based on headlines
+3. MARKET SENTIMENT: Overall tone - positive, negative or mixed
+4. KEY THEMES: 3-5 bullet points of key strategic themes
+5. INTERVIEW TALKING POINTS: 3 specific impressive things to mention
+6. QUESTIONS THEY MIGHT ASK: 3 sharp interview questions based on context
+Be specific, analytical, McKinsey-style. Even if headlines are generic, use your knowledge of this company to enrich the analysis.`
+            },
+            {
+              role: 'user',
+              content: `Company: ${company}\n\nRecent news articles:\n\n${articleBlock}`
+            }
+          ],
+          temperature: 0.65,
+          max_tokens: 1200
+        })
+      }, 30000);
+
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}));
+        throw new Error(err.error?.message || `Groq error ${r.status}`);
+      }
+      const d = await r.json();
+      return d.choices[0].message.content;
+    }
+
+    // ── PARSE SECTIONS ──────────────────────────────
+    function parseSections(text) {
+      return SECTION_DEFS.map((def, i) => {
+        const keyPat = def.key.replace(/\s+/g, '\\s+');
+        const re = new RegExp(`\\*{0,2}\\d+\\.\\s+\\*{0,2}${keyPat}\\*{0,2}:?\\s*`, 'i');
+        const m  = re.exec(text);
+        if (!m) return { ...def, content: '' };
+
+        const start = m.index + m[0].length;
+        let end = text.length;
+
+        for (let j = i + 1; j < SECTION_DEFS.length; j++) {
+          const np = SECTION_DEFS[j].key.replace(/\s+/g, '\\s+');
+          const nr = new RegExp(`\\*{0,2}\\d+\\.\\s+\\*{0,2}${np}\\*{0,2}:?\\s*`, 'i');
+          const nm = nr.exec(text);
+          if (nm && nm.index > start) { end = nm.index; break; }
+        }
+
+        return { ...def, content: text.slice(start, end).trim() };
+      });
+    }
+
+    // ── RENDER CONTENT ──────────────────────────────
+    function renderContent(raw) {
+      if (!raw) return '<p style="color:#3D3D3D">No data available.</p>';
+
+      // Strip markdown bold/italic
+      const text = raw.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1');
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+
+      const isBullet = l => /^[-•*]\s/.test(l) || /^\d+[.)]\s/.test(l);
+      const hasBullets = lines.filter(isBullet).length >= 2;
+
+      if (hasBullets) {
+        const items = lines
+          .map(l => l.replace(/^[-•*]\s+/, '').replace(/^\d+[.)]\s+/, '').trim())
+          .filter(Boolean);
+        return '<ul>' + items.map(t => `<li>${esc(t)}</li>`).join('') + '</ul>';
+      }
+
+      return lines.map(l => `<p>${esc(l)}</p>`).join('');
+    }
+
+    // ── HELPERS ─────────────────────────────────────
+    function esc(s) {
+      return String(s)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' });
+    }
+
+    function fmtTimestamp(d) {
+      return d.toLocaleDateString('en-IN', { day:'numeric', month:'long', year:'numeric' })
+        + ' · ' + d.toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    }
+
+    // ── COPY BRIEF ──────────────────────────────────
+    function copyBrief() {
+      const lines = [
+        `COMPANY RESEARCH BRIEF: ${currentCompany.toUpperCase()}`,
+        `Generated: ${fmtTimestamp(new Date())}`,
+        '─'.repeat(52),
+        '',
+        currentAnalysis,
+        '',
+        '─'.repeat(52),
+        `SOURCES (${currentArticles.length}):`,
+        ...currentArticles.map((a, i) =>
+          `${i+1}. ${a.title || 'Untitled'} — ${a.source?.name || ''} (${fmtDate(a.publishedAt)})`
+        ),
+      ];
+
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const btn = document.getElementById('copy-btn');
+        if (!btn) return;
+        btn.classList.add('copied');
+        btn.innerHTML = `${copyIcon()} Copied!`;
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = `${copyIcon()} Copy Brief`;
+        }, 2200);
+      });
+    }
+
+    function copyIcon() {
+      return `<svg width="13" height="13" viewBox="0 0 13 13" fill="none" style="flex-shrink:0">
+        <rect x="3.5" y="3.5" width="8" height="8.5" rx="1.5" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M1.5 8.5V2A1.5 1.5 0 013 .5h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    // ── RENDER RESULTS ──────────────────────────────
+    function renderResults(company, analysis, articles, isPlaceholder = false) {
+      const sections  = parseSections(analysis);
+      const hasParsed = sections.some(s => s.content.length > 10);
+      const now       = new Date();
+
+      const cardsHTML = hasParsed
+        ? sections.map((s, i) => `
+            <div class="section-card${i === 0 ? ' snap-card' : ''}">
+              <div class="section-top">
+                <span class="section-icon">${s.icon}</span>
+                <span class="section-name">${s.key}</span>
+              </div>
+              <div class="section-body">${renderContent(s.content)}</div>
+            </div>`).join('')
+        : `<div class="raw-card">${esc(analysis)}</div>`;
+
+      const sourcesHTML = articles.map((a, i) => `
+        <div class="source-row">
+          <span class="source-num">${i+1}</span>
+          <a class="source-link" href="${esc(a.url||'#')}" target="_blank" rel="noopener noreferrer">
+            ${esc(a.title || 'Untitled article')}
+          </a>
+          <span class="source-meta">${esc(a.source?.name||'')} · ${fmtDate(a.publishedAt)}</span>
+        </div>`).join('');
+
+      document.getElementById('results').innerHTML = `
+        <div class="results-header">
+          <div class="company-name">${esc(company)}</div>
+          <div class="result-actions">
+            <div class="timestamp">Generated <span>${fmtTimestamp(now)}</span></div>
+            <button class="copy-btn" id="copy-btn" onclick="copyBrief()">
+              ${copyIcon()} Copy Brief
+            </button>
+          </div>
+        </div>
+
+        <div class="sections-grid">${cardsHTML}</div>
+
+        <div class="sources-section">
+          <div class="sources-title">Sources · ${articles.length} articles</div>
+          ${sourcesHTML}
+        </div>
+
+        ${isPlaceholder ? `<div class="placeholder-note">* Analysis based on AI knowledge — live news unavailable</div>` : ''}
+        <button class="reset-btn" onclick="resetSearch()">↩ Research Another Company</button>
+      `;
+
+      document.getElementById('results').style.display = 'block';
+      document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── ERROR ────────────────────────────────────────
+    function showError(msg) {
+      document.getElementById('results').innerHTML = `
+        <div class="error-card">
+          <div class="error-title">⚠ Research Failed</div>
+          <div class="error-msg">${esc(msg)}</div>
+        </div>
+        <button class="reset-btn" onclick="resetSearch()">↩ Try Again</button>
+      `;
+      document.getElementById('results').style.display = 'block';
+    }
+
+    // ── RESET ────────────────────────────────────────
+    function resetSearch() {
+      document.getElementById('results').style.display = 'none';
+      document.getElementById('results').innerHTML = '';
+      document.getElementById('company-input').value = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => document.getElementById('company-input').focus(), 400);
+    }
+
+    // ── MAIN RESEARCH FLOW ───────────────────────────
+    async function doResearch() {
+      const input   = document.getElementById('company-input');
+      const company = input.value.trim();
+
+      if (!company) {
+        input.style.borderColor = 'var(--red)';
+        input.focus();
+        setTimeout(() => input.style.borderColor = '', 1500);
+        return;
+      }
+
+      currentCompany = company;
+      addToHistory(company);
+      renderHistory();
+      showLoading();
+
+      try {
+        const { articles, isPlaceholder } = await fetchNews(company);
+        currentArticles = articles;
+
+        const analysis = await analyzeWithGroq(company, articles);
+        currentAnalysis = analysis;
+
+        hideLoading();
+        renderResults(company, analysis, articles, isPlaceholder);
+
+      } catch(e) {
+        hideLoading();
+        showError(e.name === 'AbortError'
+          ? 'Request timed out. Check your connection and try again.'
+          : (e.message || 'Something went wrong. Please try again.'));
+      }
+    }
+
+    // ── KEYBOARD ────────────────────────────────────
+    document.getElementById('company-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doResearch();
+    });
+
+    // ── INIT ────────────────────────────────────────
+    renderHistory();
+    document.getElementById('company-input').focus();
+  </script>
+</body>
+</html>
